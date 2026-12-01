@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comic Shelf Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #f6f4f9; --card: #ffffff; --fg: #16141a; --muted: #6b6676; --line: #e3dfea; --soft: #f1eff5;
+  --accent: #ffd23f; --pop: #ef3e5c; --sky: #2ec4f1; --bar: #16141a; --bar2: #2ec4f1;
+  --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e0d13; --card: #18161f; --fg: #f1eef6; --muted: #9a95a6; --line: #2b2836; --soft: #221f2b; --bar: #ffd23f; --bar2: #2ec4f1; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f-body); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+@media (max-width: 700px) { header { position: static !important; } }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 12px; }
+h1 { font-family: var(--f-display); font-weight: 900; font-size: 18px; margin: 0; margin-right: auto; }
+h1 span { background: var(--accent); color: #16141a; padding: 1px 6px; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--fg); padding: 7px 11px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 7px 11px; border-radius: 8px; cursor: pointer; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+main { padding-block: 20px 60px; display: grid; gap: 16px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+.c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; }
+@media (max-width: 900px) { .c8, .c6, .c4 { grid-column: span 12; } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.kpi b { display: block; font-family: var(--f-display); font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 13px; color: var(--muted); }
+.kpi.hl { background: var(--accent); color: #16141a; border-color: var(--accent); }
+.kpi.hl span { color: #16141a; opacity: .75; }
+.muted { color: var(--muted); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; padding-left: 12px; }
+td .lab { overflow-wrap: anywhere; }
+td .sub { color: var(--muted); font-size: 12px; }
+.meter { height: 6px; background: var(--soft); border-radius: 3px; margin-top: 4px; }
+.meter i { display: block; height: 100%; background: var(--bar2); border-radius: 3px; }
+.funnel { display: grid; gap: 8px; }
+.fstep { display: grid; grid-template-columns: minmax(140px, 230px) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.fstep .fb { height: 26px; background: var(--soft); border-radius: 6px; overflow: hidden; }
+.fstep .fb i { display: block; height: 100%; background: var(--accent); }
+.fstep .fn { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; min-width: 90px; }
+@media (max-width: 600px) { .fstep { grid-template-columns: 1fr auto; } .fstep .fb { grid-column: 1 / -1; grid-row: 2; } }
+svg text { fill: var(--muted); font: 11px var(--f-body); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px; padding: 6px 8px; border-radius: 6px; z-index: 50; display: none; white-space: nowrap; }
+.heat-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.heat-box { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 0 auto; }
+.heat-box iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.heat-box canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+.heat-scroll { border-radius: 8px; }
+.login { max-width: 380px; margin: 12vh auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.login input { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); margin: 12px 0; }
+.login .btn { width: 100%; background: var(--accent); color: #16141a; border-color: var(--accent); font-weight: 700; padding: 10px; }
+.err { color: var(--pop); font-size: 13px; min-height: 1em; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: end; height: 110px; }
+.hours div { background: var(--bar2); border-radius: 2px 2px 0 0; min-height: 1px; }
+.hours-l { display: grid; grid-template-columns: repeat(24, 1fr); font-size: 10px; color: var(--muted); text-align: center; margin-top: 4px; }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="loginView" hidden>
+  <form class="login" id="loginForm">
+    <h2>Comic Shelf · Статистики</h2>
+    <p class="muted">Въведи паролата за дашборда.</p>
+    <input type="password" id="keyInput" autocomplete="current-password" placeholder="Парола" required>
+    <p class="err" id="loginErr"></p>
+    <button class="btn" type="submit">Влез</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <h1><span>Comic Shelf</span> статистики</h1>
+    <div class="seg" id="range" role="group" aria-label="Период">
+      <button type="button" data-days="1">Днес</button>
+      <button type="button" data-days="7">7 дни</button>
+      <button type="button" data-days="30" aria-pressed="true">30 дни</button>
+      <button type="button" data-days="90">90 дни</button>
+      <button type="button" data-days="365">1 год.</button>
+    </div>
+    <button class="btn" type="button" id="refresh">↻ Обнови</button>
+    <button class="btn" type="button" id="ignoreMe"></button>
+    <button class="btn" type="button" id="logout">Изход</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="note" id="status">Зареждане…</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="card c12">
+      <h2>Посещения по дни</h2>
+      <div class="legend"><span><i style="background:var(--bar)"></i>Прегледи на страници</span><span><i style="background:var(--bar2)"></i>Уникални посетители</span><span><i style="background:var(--pop)"></i>Записвания</span></div>
+      <div id="daily"></div>
+    </section>
+
+    <section class="card c12">
+      <h2>Фуния: от посещение до записване</h2>
+      <div class="funnel" id="funnel"></div>
+      <p class="note" style="margin:12px 0 0">Процентите са спрямо всички посетители за периода. Всяка стъпка брои уникални посетители.</p>
+    </section>
+
+    <section class="card c12">
+      <h2>Къде цъкат хората (heatmap)</h2>
+      <div class="heat-ctrl">
+        <div class="seg" id="heatPage"></div>
+        <div class="seg" id="heatDev">
+          <button type="button" data-dev="mobile" aria-pressed="true">📱 Телефон</button>
+          <button type="button" data-dev="desktop">🖥 Компютър</button>
+          <button type="button" data-dev="tablet">Таблет</button>
+        </div>
+        <span class="muted" id="heatCount"></span>
+      </div>
+      <div class="heat-scroll"><div class="heat-box" id="heatBox"><iframe id="heatFrame" title="Страницата" scrolling="no" tabindex="-1"></iframe><canvas id="heatCanvas"></canvas></div></div>
+      <p class="note">Точките показват кликовете върху страницата. Колкото по-червено, толкова повече кликове. Кликовете в отворени прозорци (четеца на комикси, popup-а за записване) са в таблицата отдолу.</p>
+    </section>
+
+    <section class="card c8">
+      <h2>Най-кликвани елементи</h2>
+      <table id="clicks"></table>
+    </section>
+    <section class="card c4">
+      <h2>Кликове в прозорците</h2>
+      <table id="dlgClicks"></table>
+    </section>
+
+    <section class="card c6">
+      <h2>Отворени комикси</h2>
+      <table id="books"></table>
+    </section>
+    <section class="card c6">
+      <h2>Focus Vol. 1: докъде стигат</h2>
+      <div id="focusDepth"></div>
+    </section>
+
+    <section class="card c4">
+      <h2>Откъде идват</h2>
+      <table id="refs"></table>
+    </section>
+    <section class="card c4">
+      <h2>Кампании (UTM)</h2>
+      <table id="utm"></table>
+    </section>
+    <section class="card c4">
+      <h2>Страници</h2>
+      <table id="pages"></table>
+    </section>
+
+    <section class="card c4">
+      <h2>Държави</h2>
+      <table id="countries"></table>
+    </section>
+    <section class="card c4">
+      <h2>Градове</h2>
+      <table id="cities"></table>
+    </section>
+    <section class="card c4">
+      <h2>Устройства</h2>
+      <table id="devices"></table>
+      <h2 style="margin-top:18px">Браузъри</h2>
+      <table id="browsers"></table>
+      <h2 style="margin-top:18px">Операционни системи</h2>
+      <table id="os"></table>
+    </section>
+
+    <section class="card c6">
+      <h2>По часове (твоето време)</h2>
+      <div class="hours" id="hours"></div>
+      <div class="hours-l" id="hoursL"></div>
+    </section>
+    <section class="card c6">
+      <h2>Докъде скролват началната страница</h2>
+      <table id="scroll"></table>
+    </section>
+
+    <section class="card c6">
+      <h2>Томове на отделна страница: последна видяна страница</h2>
+      <div id="volDepth"></div>
+    </section>
+    <section class="card c6">
+      <h2>Външни линкове</h2>
+      <table id="outbound"></table>
+    </section>
+  </div>
+  <p class="note">Без cookies и без IP адреси: посетителят се разпознава с анонимен хеш, който се сменя всеки ден. Затова един и същ човек, дошъл в различни дни, се брои за отделен посетител. Ботовете се филтрират.</p>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+var BOOKS = { lean: "The Lean Startup", zero: "Zero to One", mom: "The Mom Test", offers: "$100M Offers", emyth: "The E-Myth Revisited", atomic: "Atomic Habits", rework: "Rework", startup100: "The $100 Startup" };
+var PAGE_NAMES = { "/": "Начална", "/volume-1/": "Focus Vol. 1", "/volume-2/": "Focus Vol. 2", "/stats/": "Статистики" };
+var DLG_NAMES = { reader: "Четец на книги", focusReader: "Четец Focus Vol. 1", gatePop: "Popup за записване" };
+var DEV_W = { mobile: 390, tablet: 820, desktop: 1280 };
+
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+var key = ls("stats-key") || "";
+var days = +(ls("stats-days") || 30);
+var data = null, heatPage = "/", heatDev = "mobile";
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function fmt(n) { return Number(n || 0).toLocaleString("bg-BG"); }
+function pct(a, b) { return b ? (a / b * 100).toFixed(a / b < 0.1 ? 1 : 0) + "%" : "–"; }
+function dur(s) { s = Math.round(s || 0); return s < 60 ? s + " сек" : Math.floor(s / 60) + " мин " + (s % 60) + " сек"; }
+function flag(cc) { return cc && cc.length === 2 && cc !== "??" ? String.fromCodePoint.apply(null, cc.toUpperCase().split("").map(function (c) { return 127397 + c.charCodeAt(0); })) : "🌐"; }
+
+/* ---------- auth ---------- */
+function showLogin(msg) { $("app").hidden = true; $("loginView").hidden = false; $("loginErr").textContent = msg || ""; $("keyInput").focus(); }
+$("loginForm").addEventListener("submit", function (e) { e.preventDefault(); key = $("keyInput").value.trim(); load(); });
+$("logout").addEventListener("click", function () { ls("stats-key", null); key = ""; showLogin(); });
+
+function updIgnore() { $("ignoreMe").textContent = ls("stats-ignore") === "1" ? "✓ Моите посещения не се броят" : "Не брой моите посещения"; }
+$("ignoreMe").addEventListener("click", function () { ls("stats-ignore", ls("stats-ignore") === "1" ? null : "1"); updIgnore(); });
+updIgnore();
+
+/* ---------- load ---------- */
+function load() {
+  if (!key) return showLogin();
+  $("status").textContent = "Зареждане…";
+  fetch("/api/stats?days=" + days, { headers: { "x-stats-key": key } }).then(function (r) {
+    if (r.status === 401) { ls("stats-key", null); throw new Error("auth"); }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (d) {
+    ls("stats-key", key);
+    $("loginView").hidden = true; $("app").hidden = false;
+    data = d; render();
+    $("status").textContent = "Период: " + d.from + " → " + d.to + " · обновено " + new Date().toLocaleTimeString("bg-BG");
+  }).catch(function (e) {
+    if (e.message === "auth") showLogin("Грешна парола.");
+    else { $("loginView").hidden = true; $("app").hidden = false; $("status").textContent = "Грешка при зареждане: " + e.message; }
+  });
+}
+$("range").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-days]"); if (!b) return;
+  days = +b.dataset.days; ls("stats-days", days); setPressed($("range"), b); load();
+});
+$("refresh").addEventListener("click", load);
+function setPressed(group, btn) { group.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === btn); }); }
+setPressed($("range"), $("range").querySelector('[data-days="' + days + '"]') || $("range").querySelector('[data-days="30"]'));
+
+/* ---------- helpers ---------- */
+function sorted(o, n) { return Object.keys(o || {}).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 12); }
+function table(id, rows, total, labelFn) {
+  var el = $(id);
+  if (!rows.length) { el.innerHTML = '<tr><td class="empty">Още няма данни</td></tr>'; return; }
+  var max = rows[0][1];
+  el.innerHTML = rows.map(function (r) {
+    var lab = labelFn ? labelFn(r[0]) : esc(r[0]);
+    return '<tr><td><div class="lab">' + lab + '</div><div class="meter"><i style="width:' + (r[1] / max * 100) + '%"></i></div></td><td class="n">' + fmt(r[1]) + (total ? '<div class="sub">' + pct(r[1], total) + '</div>' : '') + '</td></tr>';
+  }).join("");
+}
+
+/* ---------- render ---------- */
+function render() {
+  var t = data.total, uv = t.uv, ev = t.events || {}, evUV = t.evUV || {};
+  var signups = ev.signup_success || 0, submits = ev.signup_submit || 0;
+  var comicOpens = (ev.book_open || 0) + (ev.focus_open || 0);
+  $("kpis").innerHTML = [
+    ["Уникални посетители", fmt(uv), "hl"],
+    ["Прегледи на страници", fmt(t.pv)],
+    ["Средно време на страница", t.timeN ? dur(t.timeSum / t.timeN) : "–"],
+    ["Отворени комикси", fmt(comicOpens)],
+    ["Кликове общо", fmt(ev.click || 0)],
+    ["Записвания (имейл)", fmt(Math.max(signups, submits)), "hl"],
+    ["Конверсия", pct(evUV.signup_submit || 0, uv)]
+  ].map(function (k) { return '<div class="kpi ' + (k[2] || "") + '"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join("");
+
+  drawDaily();
+
+  var steps = [
+    ["Посетили сайта", uv],
+    ["Отворили комикс", unionMax(evUV, ["book_open", "focus_open", "reader_show", "focus_show"])],
+    ["Отворили Focus Vol. 1", Math.max(evUV.focus_show || 0, evUV.focus_open || 0)],
+    ["Стигнали стр. 30 на Focus", countAtLeast(t.focusDepth, 30)],
+    ["Кликнали „Unlock Vol. 2“", evUV.vol2_click || 0],
+    ["Видели popup-а за записване", evUV.gate_show || 0],
+    ["Започнали да пишат във формата", evUV.signup_start || 0],
+    ["Изпратили формата", evUV.signup_submit || 0],
+    ["Успешно записани", evUV.signup_success || 0]
+  ];
+  $("funnel").innerHTML = steps.map(function (s) {
+    return '<div class="fstep"><span>' + s[0] + '</span><div class="fb"><i style="width:' + (uv ? s[1] / uv * 100 : 0) + '%"></i></div><span class="fn"><b>' + fmt(s[1]) + '</b> · ' + pct(s[1], uv) + '</span></div>';
+  }).join("");
+
+  var clickTotal = ev.click || 0;
+  var pageClicks = sorted(filterObj(t.clicks, function (k) { return k.split("|")[1] === ""; }), 20);
+  table("clicks", pageClicks, clickTotal, function (k) { var p = k.split("|"); return esc(p.slice(2).join("|")) + ' <span class="sub">· ' + esc(PAGE_NAMES[p[0]] || p[0]) + '</span>'; });
+  var dlg = sorted(filterObj(t.clicks, function (k) { return k.split("|")[1] !== ""; }), 15);
+  table("dlgClicks", dlg, 0, function (k) { var p = k.split("|"); return esc(p.slice(2).join("|")) + '<div class="sub">' + esc(DLG_NAMES[p[1]] || p[1]) + '</div>'; });
+
+  var bookRows = sorted(t.books, 20);
+  table("books", bookRows, uv, function (k) { return esc(BOOKS[k] || k); });
+
+  depthChart("focusDepth", t.focusDepth, 30, "Отворили Focus Vol. 1 в четеца на началната страница: колко души са стигнали поне до дадена страница.");
+  var vd = t.volDepth || {}, vh = "";
+  Object.keys(vd).sort().forEach(function (p) { vh += '<p class="muted" style="margin:10px 0 4px">' + esc(PAGE_NAMES[p] || p) + '</p><div id="vd-' + p.replace(/\W/g, "") + '"></div>'; });
+  $("volDepth").innerHTML = vh || '<p class="empty">Още няма данни</p>';
+  Object.keys(vd).forEach(function (p) { depthChart("vd-" + p.replace(/\W/g, ""), vd[p], 30, ""); });
+
+  table("refs", sorted(t.refs, 15), t.pv, function (k) { return esc(k); });
+  if (!Object.keys(t.refs).length) $("refs").innerHTML = '<tr><td class="empty">Още няма данни (директните посещения не се показват)</td></tr>';
+  table("utm", sorted(t.utm, 15), t.pv);
+  table("pages", sorted(t.pages, 15), t.pv, function (k) { return esc(PAGE_NAMES[k] || k) + ' <span class="sub">' + esc(k) + '</span>'; });
+  table("countries", sorted(t.countries, 15), t.pv, function (k) { var p = k.split("|"); return flag(p[0]) + " " + esc(p[1] || p[0]); });
+  table("cities", sorted(t.cities, 15), t.pv);
+  var devN = { mobile: "📱 Телефон", tablet: "Таблет", desktop: "🖥 Компютър" };
+  table("devices", sorted(t.devices), t.pv, function (k) { return devN[k] || esc(k); });
+  table("browsers", sorted(t.browsers, 8), t.pv);
+  table("os", sorted(t.os, 8), t.pv);
+
+  // hours: shift UTC buckets into viewer's local time
+  var off = -new Date().getTimezoneOffset() / 60, hrs = Array(24).fill(0);
+  t.hours.forEach(function (n, h) { hrs[((h + Math.round(off)) % 24 + 24) % 24] += n; });
+  var hm = Math.max.apply(null, hrs) || 1;
+  $("hours").innerHTML = hrs.map(function (n, h) { return '<div data-tip="' + h + ':00 · ' + fmt(n) + ' прегледа" style="height:' + (n / hm * 100) + '%"></div>'; }).join("");
+  $("hoursL").innerHTML = hrs.map(function (_, h) { return "<span>" + (h % 3 === 0 ? h : "") + "</span>"; }).join("");
+
+  var home = (t.pages || {})["/"] || 0;
+  table("scroll", [["Видели поне 25%", t.scroll["25"]], ["Видели поне 50%", t.scroll["50"]], ["Видели поне 75%", t.scroll["75"]], ["Стигнали до края", t.scroll["100"]]].filter(function (r) { return r[1]; }), t.pv);
+  table("outbound", sorted(t.outbound, 12), 0);
+
+  setupHeat();
+}
+function filterObj(o, f) { var r = {}; for (var k in o) if (f(k)) r[k] = o[k]; return r; }
+function unionMax(evUV, names) { return Math.max.apply(null, names.map(function (n) { return evUV[n] || 0; })); }
+function countAtLeast(depth, n) { var c = 0; for (var k in depth || {}) if (+k >= n) c += depth[k]; return c; }
+
+function depthChart(id, depth, maxPage, note) {
+  var el = $(id); depth = depth || {};
+  var tot = 0; for (var k in depth) tot += depth[k];
+  if (!tot) { el.innerHTML = '<p class="empty">Още няма данни</p>'; return; }
+  var top = Math.max(maxPage, Math.max.apply(null, Object.keys(depth).map(Number)));
+  var marks = []; for (var p = 5; p <= top; p += 5) marks.push(p);
+  el.innerHTML = (note ? '<p class="note" style="margin:0 0 10px">' + note + '</p>' : '') + '<table>' + marks.map(function (p) {
+    var c = countAtLeast(depth, p);
+    return '<tr><td><div class="lab">Стр. ' + p + '+</div><div class="meter"><i style="width:' + (c / tot * 100) + '%"></i></div></td><td class="n">' + fmt(c) + '<div class="sub">' + pct(c, tot) + '</div></td></tr>';
+  }).join("") + '</table>';
+}
+
+/* ---------- daily chart (SVG) ---------- */
+function drawDaily() {
+  var s = data.series, el = $("daily");
+  var W = Math.max(320, el.clientWidth || 800), H = 220, pl = 36, pr = 8, pt = 10, pb = 26;
+  var max = Math.max(1, Math.max.apply(null, s.map(function (d) { return d.pv; })));
+  var step = (W - pl - pr) / s.length, bw = Math.max(2, step * 0.62);
+  var y = function (v) { return pt + (H - pt - pb) * (1 - v / max); };
+  var svg = '<svg width="100%" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Посещения по дни">';
+  for (var g = 0; g <= 4; g++) { var gv = Math.round(max * g / 4), gy = y(gv); svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--line)"/><text x="' + (pl - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + gv + '</text>'; }
+  var line = [];
+  s.forEach(function (d, i) {
+    var x = pl + i * step + (step - bw) / 2;
+    svg += '<rect x="' + x + '" y="' + y(d.pv) + '" width="' + bw + '" height="' + (H - pb - y(d.pv)) + '" fill="var(--bar)" rx="2" data-tip="' + d.day + ' · ' + d.pv + ' прегледа · ' + d.uv + ' посетители · ' + d.submits + ' записвания"/>';
+    line.push((x + bw / 2) + "," + y(d.uv));
+    if (d.submits) svg += '<circle cx="' + (x + bw / 2) + '" cy="' + (y(d.pv) - 8) + '" r="4" fill="var(--pop)"/>';
+    var every = Math.ceil(s.length / 10);
+    if (i % every === 0 || s.length <= 10) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + d.day.slice(5).split("-").reverse().join(".") + '</text>';
+  });
+  if (s.length > 1) svg += '<polyline points="' + line.join(" ") + '" fill="none" stroke="var(--bar2)" stroke-width="2.5" stroke-linejoin="round"/>';
+  else svg += '<circle cx="' + line[0].split(",")[0] + '" cy="' + line[0].split(",")[1] + '" r="5" fill="var(--bar2)"/>';
+  el.innerHTML = svg + "</svg>";
+}
+window.addEventListener("resize", function () { if (data) { drawDaily(); sizeHeat(); } });
+
+/* tooltip */
+document.addEventListener("mousemove", function (e) {
+  var t = e.target.closest && e.target.closest("[data-tip]"), tip = $("tip");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.getAttribute("data-tip"); tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+
+/* ---------- heatmap ---------- */
+var frameDocH = 0;
+function setupHeat() {
+  var pages = Object.keys(data.total.pages || {}).filter(function (p) { return p !== "/stats/"; });
+  if (pages.indexOf("/") < 0) pages.unshift("/");
+  if (pages.indexOf(heatPage) < 0) heatPage = "/";
+  $("heatPage").innerHTML = pages.map(function (p) { return '<button type="button" data-page="' + esc(p) + '" aria-pressed="' + (p === heatPage) + '">' + esc(PAGE_NAMES[p] || p) + '</button>'; }).join("");
+  loadFrame();
+}
+$("heatPage").addEventListener("click", function (e) { var b = e.target.closest("[data-page]"); if (!b) return; heatPage = b.dataset.page; setPressed($("heatPage"), b); loadFrame(); });
+$("heatDev").addEventListener("click", function (e) { var b = e.target.closest("[data-dev]"); if (!b) return; heatDev = b.dataset.dev; setPressed($("heatDev"), b); loadFrame(); });
+
+function loadFrame() {
+  var f = $("heatFrame"), w = DEV_W[heatDev];
+  var src = heatPage + "?nostats=1";
+  f.style.width = w + "px"; f.style.height = "900px";
+  if (f.dataset.src === src + w) { drawHeat(); return; }
+  f.dataset.src = src + w;
+  // Load the page as srcdoc with scrollIntoView disabled, so the embedded page can't scroll the dashboard.
+  fetch(src).then(function (r) { return r.text(); }).then(function (html) {
+    var dir = heatPage.replace(/[^/]*$/, "");
+    var pre = '<base href="' + location.origin + dir + '"><script>Element.prototype.scrollIntoView=function(){};HTMLElement.prototype.focus=function(){};<\/script>';
+    f.srcdoc = html.replace(/<head[^>]*>/i, function (m) { return m + pre; });
+  });
+  frameDocH = 0;
+  var tries = 0;
+  clearInterval(window.__heatPoll);
+  // poll instead of waiting for onload: third-party scripts on the page can delay the load event
+  window.__heatPoll = setInterval(function () {
+    tries++;
+    try {
+      var d = f.contentDocument;
+      if (d && d.readyState !== "loading" && d.querySelector("base")) {
+        d.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = "eager"; });
+        var h = d.documentElement.scrollHeight;
+        if (h !== frameDocH) { frameDocH = h; f.style.height = h + "px"; sizeHeat(); drawHeat(); }
+      }
+    } catch (e) { if (!frameDocH) { frameDocH = 3000; sizeHeat(); drawHeat(); } }
+    if (tries > 30) clearInterval(window.__heatPoll);
+  }, 400);
+}
+function sizeHeat() {
+  var box = $("heatBox"), w = DEV_W[heatDev], avail = box.parentNode.clientWidth;
+  var scale = Math.min(1, avail / w);
+  box.style.width = (w * scale) + "px"; box.style.height = ((frameDocH || 900) * scale) + "px";
+  $("heatFrame").style.transform = "scale(" + scale + ")";
+  box.dataset.scale = scale;
+}
+function drawHeat() {
+  var box = $("heatBox"), c = $("heatCanvas"), scale = +box.dataset.scale || 1, w = DEV_W[heatDev];
+  var W = Math.round(w * scale), H = Math.round((frameDocH || 900) * scale);
+  c.width = W; c.height = H; c.style.width = W + "px"; c.style.height = H + "px";
+  var pts = (data.total.points || []).filter(function (p) { return p.p === heatPage && p.d === heatDev; });
+  $("heatCount").textContent = fmt(pts.length) + " клика";
+  var ctx = c.getContext("2d"); ctx.clearRect(0, 0, W, H);
+  if (!pts.length) return;
+  // intensity layer
+  var off = document.createElement("canvas"); off.width = W; off.height = H;
+  var o = off.getContext("2d"), r = Math.max(14, 28 * scale);
+  var alpha = Math.min(0.6, Math.max(0.08, 6 / Math.sqrt(pts.length)));
+  pts.forEach(function (p) {
+    var x = p.x * W, y = (p.h ? p.y / p.h * (frameDocH || p.h) : p.y) * scale;
+    var g = o.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(0,0,0," + alpha + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
+    o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+  // colorize
+  var img = o.getImageData(0, 0, W, H), d = img.data;
+  for (var i = 0; i < d.length; i += 4) {
+    var a = d[i + 3] / 255; if (!a) continue;
+    var rC, gC, bC;
+    if (a < 0.33) { rC = 46; gC = 196; bC = 241; } else if (a < 0.66) { rC = 255; gC = 210; bC = 63; } else { rC = 239; gC = 62; bC = 92; }
+    d[i] = rC; d[i + 1] = gC; d[i + 2] = bC; d[i + 3] = Math.min(220, 60 + a * 200);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ---------- start ---------- */
+if (key) load(); else showLogin();
+</script>
+</body>
+</html>
