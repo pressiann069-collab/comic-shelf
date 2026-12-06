@@ -473,7 +473,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 
 <script>
 const BOOKS = [
-  { id:"lean", art:true, vols:[{ name:"Vol. 1", sub:"Test Assumptions", pages:["intro","page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 2", sub:"Start with an MVP", pages:["page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 3", sub:"Build-Measure-Learn", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 4", sub:"Measure What Matters", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }], title:"The Lean Startup", author:"Eric Ries", tag:"Ideas", panels:[
+  { id:"lean", art:true, vols:[{ name:"Vol. 1", sub:"Test Assumptions", pages:["intro","page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 2", sub:"Start with an MVP", pages:["page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 3", sub:"Build-Measure-Learn", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 4", sub:"Measure What Matters", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 5", sub:"Validated Learning", pages:["page-1","page-2","page-3","page-4","page-5"], sizes:[[723,386],[801,386],[763,328],[762,328],[1536,287]] }], title:"The Lean Startup", author:"Eric Ries", tag:"Ideas", panels:[
     { cap:"One year later…", a:["niki","shocked"], say:["a","I built the perfect app. Nobody uses it."], prop:"down" },
     { a:["niki","sad"], b:["mentor","normal"], say:["b","Did you show it to ten people first?"] },
     { cap:"The lesson: MVP", b:["mentor","happy"], say:["b","Build the smallest version that tests your idea."], prop:"box" },
@@ -644,8 +644,8 @@ function fillReader(id, vi) {
   const strip = document.getElementById("rStrip");
   strip.classList.toggle("pages-mode", !!b.vols);
   if (b.vols) {
-    strip.innerHTML = vol.pages.map(pg =>
-      `<img class="art-page" src="books/${b.id}-v${currentVol + 1}/${pg}.jpg" width="${vol.w}" height="${vol.h}" loading="lazy" alt="${esc(b.title)}, ${vol.name}, ${pg.replace("page-", "page ")}">`).join("") +
+    strip.innerHTML = vol.pages.map((pg, pi) =>
+      `<img class="art-page" src="books/${b.id}-v${currentVol + 1}/${pg}.jpg" width="${vol.sizes ? vol.sizes[pi][0] : vol.w}" height="${vol.sizes ? vol.sizes[pi][1] : vol.h}" loading="lazy" alt="${esc(b.title)}, ${vol.name}, ${pg.replace("page-", "page ")}">`).join("") +
       (b.vols[currentVol + 1] ? `<button class="tips next-vol" type="button" data-vol="${currentVol + 1}">Next: ${esc(b.vols[currentVol + 1].name)} · ${esc(b.vols[currentVol + 1].sub)} →</button>` : "");
     renderProgress(); reader.scrollTop = 0; return;
   }
