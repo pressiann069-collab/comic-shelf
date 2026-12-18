@@ -165,6 +165,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav-cta { flex: none; font-family: var(--f-display); font-weight: 600; font-size: 12px; color: var(--ink); background: var(--pop); color: #fff; text-decoration: none; padding: 8px 12px; border: 2px solid var(--paper); white-space: nowrap; }
 .topnav a:focus-visible, .nav-cta:focus-visible, .logo:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 #books, #preview, #signup, #top, #shelf { scroll-margin-top: 64px; }
+.lede p { margin: 0 0 12px; } .lede p:last-child { margin-bottom: 0; }
+.cta.hero-cta { background: var(--pop); color: #fff; }
+.micro { font-size: 14px; margin: 10px 0 0; opacity: .8; }
+.form-micro { text-align: center; }
+.card-label { display: inline-block; font-family: var(--f-display); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: var(--ink); color: var(--accent); padding: 5px 10px; margin-bottom: 12px; }
+.card-sub { margin: 0 0 12px; font-size: 15px; }
+.benefits { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; font-size: 15px; }
+.benefits li { padding-left: 26px; position: relative; }
+.benefits li::before { content: "✓"; position: absolute; left: 0; top: 0; font-weight: 900; color: #fff; background: var(--pop); width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; border-radius: 3px; }
+.lib-copy { text-align: center; max-width: 34em; margin: 18px auto 0; font-size: 18px; }
+.lib-copy p { margin: 0 0 8px; }
+.lib-copy .cta { margin-top: 14px; background: var(--accent); }
+.final-cta { background: var(--accent); border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); text-align: center; margin-top: 56px;
+  background-image: radial-gradient(rgba(22,20,26,.14) 1.4px, transparent 1.6px); background-size: 10px 10px; color: var(--ink); }
+.final-cta .wrap { padding-block: 56px; max-width: 760px; }
+.final-cta p { font-size: 18px; margin: 0 0 10px; }
+.final-cta .sec-title { margin-bottom: 18px; }
+.final-cta .final-btn { background: var(--pop); color: #fff; margin-top: 10px; }
+.final-cta .micro { margin-top: 18px; }
 .topic-note { text-align: center; color: var(--muted); margin: 10px 0 0; font-size: 15px; }
 @media (max-width: 560px) { .logo { display: none; } .nav-cta { padding: 7px 10px; } }
 /* SHELF */
@@ -270,51 +289,58 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="#top">Comic <b>Shelf</b></a>
+    <a class="logo" href="#top">The Founder's <b>Comic Shelf</b></a>
     <nav class="topnav" id="topnav" aria-label="Topics">
       <a href="#focus" data-topic="Focus">Focus</a>
-      <a href="#all" data-topic="All">All books</a>
+      <a href="#all" data-topic="All">All Books</a>
       <a href="#ideas" data-topic="Ideas">Ideas</a>
       <a href="#sales" data-topic="Sales">Sales</a>
       <a href="#systems" data-topic="Systems">Systems</a>
       <a href="#productivity" data-topic="Productivity">Productivity</a>
     </nav>
-    <a class="nav-cta" href="#signup">Get Vol. 2</a>
+    <a class="nav-cta" href="#signup" data-signup>Get Free Comics →</a>
   </div>
 </header>
 
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="kicker">Free comic series · Focus</span>
-      <h1>The one skill behind <em>every success story.</em></h1>
-      <p class="lede">A comic series about the skill nobody teaches. Volume 1 is free to read right now, all 30 pages. Volume 2 unlocks with your name and email, plus a new business-book comic every Monday.</p>
-      <button class="cta ghost" type="button" data-focus>Read Volume 1 free →</button>
+      <span class="kicker">Free original comic series</span>
+      <h1>You've read the books. <em>Why hasn't your life changed?</em></h1>
+      <div class="lede">
+        <p>You save productivity tips. You watch motivational videos. You make ambitious plans every Sunday.</p>
+        <p><strong>Yet every Monday, you're starting over.</strong></p>
+        <p>Meet Focus. A young man with big ambitions and one powerful enemy: distraction.</p>
+        <p>Discover what it takes to turn knowledge into action in this free 30&#8209;page comic.</p>
+      </div>
+      <button class="cta hero-cta" type="button" data-focus>Read Volume 1 for Free →</button>
+      <p class="micro">No signup required. Start reading instantly.</p>
       <div class="stats">
-        <div><b>30</b>free pages</div>
-        <div><b>8</b>book comics</div>
-        <div><b>$0</b>forever</div>
+        <div><b>30</b>Free comic pages</div>
+        <div><b>8</b>Business books</div>
+        <div><b>$0</b>Forever</div>
       </div>
     </div>
     <div class="signup-card" id="signup">
-      <h2 class="card-title">Unlock Volume 2 free</h2>
+      <span class="card-label">🎁 Free weekly newsletter</span>
+      <h2 class="card-title">One business book.<br>Four comic panels.<br>60 seconds.</h2>
+      <p class="card-sub">Every Monday, get one powerful lesson from a bestselling business book, turned into a comic you can read before your coffee gets cold.</p>
+      <ul class="benefits">
+        <li>Instant access to <b>Built on Focus, Volume 2</b>.</li>
+        <li>A new business-book comic every Monday.</li>
+        <li>One practical takeaway you can apply that same day.</li>
+      </ul>
       <div id="mlb2-48889442" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-48889442">
         <div class="ml-form-embedBody row-form">
           <form id="form" class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2815924/forms/204844333629703950/subscribe" data-code="" method="post" target="_blank">
             <div class="ml-form-formContent">
-              <div class="name-row">
-                <div class="ml-form-fieldRow ml-field-group ml-field-name ml-validate-required">
-                  <label for="name">First name</label>
-                  <input id="name" type="text" name="fields[name]" autocomplete="given-name" placeholder="Alex" aria-required="true">
-                </div>
-                <div class="ml-form-fieldRow ml-field-group ml-field-last_name ml-validate-required">
-                  <label for="lastName">Last name</label>
-                  <input id="lastName" type="text" name="fields[last_name]" autocomplete="family-name" placeholder="Petrov" aria-required="true">
-                </div>
+              <div class="ml-form-fieldRow ml-field-group ml-field-name ml-validate-required">
+                <label for="name">First name</label>
+                <input id="name" type="text" name="fields[name]" autocomplete="given-name" placeholder="Alex" aria-required="true">
               </div>
               <div class="ml-form-fieldRow ml-field-group ml-field-email ml-validate-email ml-validate-required">
-                <label for="email">Email</label>
-                <input id="email" type="email" class="form-control" name="fields[email]" autocomplete="email" placeholder="alex@company.com" aria-required="true">
+                <label for="email">Email address</label>
+                <input id="email" type="email" class="form-control" name="fields[email]" autocomplete="email" placeholder="alex@example.com" aria-required="true">
               </div>
             </div>
             <div class="ml-form-recaptcha ml-validate-required">
@@ -322,10 +348,11 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
             </div>
             <input type="hidden" name="ml-submit" value="1">
             <div class="ml-form-embedSubmit">
-              <button type="submit" class="cta primary">Unlock Volume 2</button>
+              <button type="submit" class="cta primary">Send Me My Free Comics →</button>
               <button disabled="disabled" style="display: none;" type="button" class="cta loading">Sending…</button>
             </div>
             <input type="hidden" name="anticsrf" value="true">
+            <p class="micro form-micro">Free forever. No spam. Unsubscribe anytime.</p>
           </form>
         </div>
         <div class="ml-form-successBody row-success" style="display: none">
@@ -434,9 +461,14 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   </dialog>
 
   <div class="wrap bonus-head" id="shelf">
-    <p class="eyebrow">Bonus</p>
-    <h2 class="sec-title" id="booksTitle">8 business books, 4 panels each</h2>
-    <p class="topic-note">Pick a book and get its biggest lessons as a 4-panel comic.</p>
+    <p class="eyebrow">The free library</p>
+    <h2 class="sec-title" id="booksTitle">Your bookshelf is full.<br>Your schedule is fuller.</h2>
+    <div class="lib-copy">
+      <p>That business book you've been meaning to read for six months?</p>
+      <p>We've turned its biggest lessons into bite-sized comics.</p>
+      <p><strong>Pick a book. Read a lesson. Put it to work.</strong></p>
+      <a class="cta lib-cta" href="#books">Explore the Free Library →</a>
+    </div>
     <p class="topic-note" id="topicNote" hidden></p>
   </div>
   <div class="wrap toolbar" id="books">
@@ -467,6 +499,15 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     <p class="r-cta">Want the 30-page Focus comic too? <a href="#signup" id="rSignup">Get Volume 1 free →</a></p>
   </dialog>
 
+  <section class="final-cta">
+    <div class="wrap">
+      <h2 class="sec-title">How many more books will you save for later?</h2>
+      <p>Start with one lesson. One minute. Every Monday.</p>
+      <p>Join The Founder's Comic Shelf and get Volume 2 of <b>Built on Focus</b> as your welcome gift.</p>
+      <a class="cta final-btn" href="#signup" data-signup>Get My Free Comics →</a>
+      <p class="micro">Your first comic is just one click away.</p>
+    </div>
+  </section>
 </main>
 
 <footer><div class="wrap">Lessons are retold in our own words. Read the books too: this is only the start.</div></footer>
@@ -779,6 +820,13 @@ document.getElementById("unlock")?.addEventListener("click", function (e) {
   var card = document.getElementById("signup");
   card.scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(function () { var em = document.getElementById("email"); if (em) em.focus({ preventScroll: true }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }, 450);
+});
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-signup]"); if (!a) return;
+  e.preventDefault();
+  var card = document.getElementById("signup");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(function () { var n = document.getElementById("name"); if (n) n.focus({ preventScroll: true }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }, 450);
 });
 function ml_webform_success_48889442() {
   try { markVol2(); } catch (e) {}
