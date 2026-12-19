@@ -184,6 +184,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .final-cta .sec-title { margin-bottom: 18px; }
 .final-cta .final-btn { background: var(--pop); color: #fff; margin-top: 10px; }
 .final-cta .micro { margin-top: 18px; }
+.final-cta .offer { background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 14px 18px; margin: 18px auto 8px; max-width: 34em; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .topic-note { text-align: center; color: var(--muted); margin: 10px 0 0; font-size: 15px; }
 @media (max-width: 560px) { .logo { display: none; } .nav-cta { padding: 7px 10px; } }
 /* SHELF */
@@ -298,7 +301,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       <a href="#systems" data-topic="Systems">Systems</a>
       <a href="#productivity" data-topic="Productivity">Productivity</a>
     </nav>
-    <a class="nav-cta" href="#signup" data-signup>Get Free Comics →</a>
+    <a class="nav-cta" href="#signup" data-signup>Get Weekly Comics →</a>
   </div>
 </header>
 
@@ -384,7 +387,6 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
           <div class="vol-info">
             <h3>Vol. 1 · Built on Focus</h3>
             <p>30 pages · free, no signup</p>
-            <button class="tips" type="button" data-focus>Read now →</button>
           </div>
         </div>
         <div class="vol">
@@ -395,7 +397,6 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
           <div class="vol-info">
             <h3>Vol. 2 · The Agency</h3>
             <p>He beat burnout. Then Overload appeared.</p>
-            <button class="tips red" type="button" data-vol2 id="vol2Btn">Unlock with email →</button>
           </div>
         </div>
       </div>
@@ -461,13 +462,12 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   </dialog>
 
   <div class="wrap bonus-head" id="shelf">
-    <p class="eyebrow">The free library</p>
+    <p class="eyebrow">The free web library — No sign-up required</p>
     <h2 class="sec-title" id="booksTitle">Your bookshelf is full.<br>Your schedule is fuller.</h2>
     <div class="lib-copy">
-      <p>That business book you've been meaning to read for six months?</p>
-      <p>We've turned its biggest lessons into bite-sized comics.</p>
+      <p>That business book you've been meaning to read for six months? We turned its core frameworks into 2-minute visual comics. Start reading right below.</p>
       <p><strong>Pick a book. Read a lesson. Put it to work.</strong></p>
-      <a class="cta lib-cta" href="#books">Explore the Free Library →</a>
+      <a class="cta lib-cta" href="#books">Browse the 8 Free Comics ↓</a>
     </div>
     <p class="topic-note" id="topicNote" hidden></p>
   </div>
@@ -502,10 +502,10 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   <section class="final-cta">
     <div class="wrap">
       <h2 class="sec-title">How many more books will you save for later?</h2>
-      <p>Start with one lesson. One minute. Every Monday.</p>
-      <p>Join The Founder's Comic Shelf and get Volume 2 of <b>Built on Focus</b> as your welcome gift.</p>
-      <a class="cta final-btn" href="#signup" data-signup>Get My Free Comics →</a>
-      <p class="micro">Your first comic is just one click away.</p>
+      <p>Don't let another week slip by. Get one new 1-minute comic lesson delivered every Monday morning, before your inbox explodes.</p>
+      <p class="offer">Subscribe free and get Volume 2 of <b>Built on Focus</b> (not available in the public library) sent straight to your inbox right now.</p>
+      <a class="cta final-btn" href="#signup" data-signup>Send Me Volume 2 Free →</a>
+      <p class="micro">100% free. Unsubscribe in one click.</p>
     </div>
   </section>
 </main>
@@ -806,7 +806,6 @@ try { vol2 = localStorage.getItem("focus-vol2") === "1"; } catch (e) {}
 function markVol2() {
   vol2 = true; try { localStorage.setItem("focus-vol2", "1"); } catch (e) {}
   const b = document.getElementById("vol2Badge"); b.textContent = "Unlocked"; b.className = "vol-badge free";
-  document.getElementById("vol2Btn").textContent = "Read Volume 2 →";
 }
 if (vol2) markVol2();
 function openVol2() {
