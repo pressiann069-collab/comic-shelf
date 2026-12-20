@@ -243,7 +243,8 @@ html { scroll-behavior: smooth; }
 .series { max-width: 860px; }
 .series-head { text-align: center; margin-bottom: 32px; }
 .series-head .feature-lede { margin: 0 auto; }
-.vols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; max-width: 640px; margin: 0 auto; }
+.vols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 920px; margin: 0 auto; }
+@media (max-width: 640px) { .vols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vols .vol:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); } }
 .vol { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .vol-info h3 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 18px; }
 .vol-info p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
@@ -399,6 +400,16 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
             <p>He beat burnout. Then Overload appeared.</p>
           </div>
         </div>
+        <div class="vol">
+          <button class="cover" type="button" data-vol3 aria-label="Unlock Focus, Volume 3">
+            <img src="covers/focus-3.jpg" width="800" height="1200" alt="Focus, Volume 3: Discipline comic cover">
+            <span class="vol-badge lock" id="vol3Badge">🔒 Unlock free</span>
+          </button>
+          <div class="vol-info">
+            <h3>Vol. 3 · Discipline</h3>
+            <p>He missed the tram. He had twelve minutes.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -454,9 +465,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 
   <dialog class="pop" id="gatePop" aria-labelledby="popTitle">
     <button class="r-close pop-close" type="button" id="popClose" aria-label="Close">✕</button>
-    <p class="gate-kicker">Focus · Volume 2: The Agency</p>
-    <h2 id="popTitle">Unlock Volume 2 free</h2>
-    <p class="pop-lede">Enter your name and email to read Volume 2 now. You also get one business book as a 4-panel comic every Monday.</p>
+    <p class="gate-kicker">Focus · Volumes 2 &amp; 3</p>
+    <h2 id="popTitle">Unlock Volumes 2 &amp; 3 free</h2>
+    <p class="pop-lede">Enter your name and email to read Volume 2: The Agency and Volume 3: Discipline now. You also get one business book as a 4-panel comic every Monday.</p>
     <div id="popForm"></div>
     <button class="pop-later" type="button" id="popLater">Maybe later</button>
   </dialog>
@@ -805,7 +816,7 @@ let vol2 = false;
 try { vol2 = localStorage.getItem("focus-vol2") === "1"; } catch (e) {}
 function markVol2() {
   vol2 = true; try { localStorage.setItem("focus-vol2", "1"); } catch (e) {}
-  const b = document.getElementById("vol2Badge"); b.textContent = "Unlocked"; b.className = "vol-badge free";
+  ["vol2Badge", "vol3Badge"].forEach(id => { const b = document.getElementById(id); if (b) { b.textContent = "Unlocked"; b.className = "vol-badge free"; } });
 }
 if (vol2) markVol2();
 function openVol2() {
@@ -814,6 +825,12 @@ function openVol2() {
   openPop();
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-vol2]")) openVol2(); });
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-vol3]")) return;
+  if (vol2) { location.href = "volume-3/"; return; }
+  if (focusReader.open) focusReader.close();
+  openPop();
+});
 document.getElementById("unlock")?.addEventListener("click", function (e) {
   e.preventDefault();
   var card = document.getElementById("signup");
