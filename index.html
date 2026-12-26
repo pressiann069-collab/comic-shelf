@@ -357,9 +357,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
           </div>
         </div>
         <div class="vol">
-          <button class="cover" type="button" data-vol2 aria-label="Unlock Focus, Volume 2">
+          <button class="cover" type="button" data-vol2 aria-label="Read Focus, Volume 2, free">
             <img src="covers/focus-2.jpg" width="800" height="1200" alt="Focus, Volume 2: The Agency comic cover">
-            <span class="vol-badge lock" id="vol2Badge">🔒 Unlock free</span>
+            <span class="vol-badge free" id="vol2Badge">Free</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 2 · The Agency</h3>
@@ -367,9 +367,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
           </div>
         </div>
         <div class="vol">
-          <button class="cover" type="button" data-vol3 aria-label="Unlock Focus, Volume 3">
+          <button class="cover" type="button" data-vol3 aria-label="Read Focus, Volume 3, free">
             <img src="covers/focus-3.jpg" width="800" height="1200" alt="Focus, Volume 3: Discipline comic cover">
-            <span class="vol-badge lock" id="vol3Badge">🔒 Unlock free</span>
+            <span class="vol-badge free" id="vol3Badge">Free</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 3 · Discipline</h3>
@@ -423,7 +423,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="gate-card">
           <p class="gate-kicker">End of Volume 1</p>
           <h3>He beat burnout. Then Overload appeared. Volume 2 is ready.</h3>
-          <button class="cta" type="button" data-vol2>Unlock Volume 2 free →</button>
+          <button class="cta" type="button" data-vol2>Read Volume 2 →</button>
         </div>
       </div>
     </div>
@@ -491,7 +491,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       <ul class="benefits">
         <li>A new business-book comic every Monday.</li>
         <li>One practical takeaway you can apply that same day.</li>
-        <li>Bonus: members-only <b>Focus</b> volumes 2 &amp; 3.</li>
+        <li>First look at new <b>Focus</b> volumes.</li>
       </ul>
       <div id="mlb2-48889442" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-48889442">
         <div class="ml-form-embedBody row-form">
@@ -521,7 +521,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="ml-form-successBody row-success" style="display: none">
           <div class="success">
             <h3>You're in!</h3>
-            <p>Check your inbox. Your first business-book comic arrives on Monday, and Focus volumes 2 &amp; 3 are now unlocked.</p>
+            <p>Check your inbox. Your first business-book comic arrives on Monday.</p>
             <a class="cta" href="volume-2/">Read Volume 2 →</a>
           </div>
         </div>
@@ -822,13 +822,11 @@ focusReader.addEventListener("scroll", () => {
   for (const img of frImgs) { if (img.getBoundingClientRect().top < window.innerHeight * 0.5) cur = img.dataset.page; }
   frCount.textContent = "Page " + cur + " of 30";
 }, { passive: true });
-let vol2 = false;
-try { vol2 = localStorage.getItem("focus-vol2") === "1"; } catch (e) {}
+// Focus volumes 2 and 3 are free for everyone (no email gate).
+let vol2 = true;
 function markVol2() {
   vol2 = true; try { localStorage.setItem("focus-vol2", "1"); } catch (e) {}
-  ["vol2Badge", "vol3Badge"].forEach(id => { const b = document.getElementById(id); if (b) { b.textContent = "Unlocked"; b.className = "vol-badge free"; } });
 }
-if (vol2) markVol2();
 function openVol2() {
   if (vol2) { location.href = "volume-2/"; return; }
   if (focusReader.open) focusReader.close();
