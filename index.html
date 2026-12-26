@@ -51,7 +51,11 @@ body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font
 .hero { background: var(--accent); color: var(--ink); border-bottom: 4px solid var(--ink);
   background-image: radial-gradient(rgba(22,20,26,.14) 1.4px, transparent 1.6px); background-size: 10px 10px;
   }
-.hero .wrap { padding-block: 56px 64px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+.hero .wrap { padding-block: 72px 80px; display: grid; grid-template-columns: minmax(0, 860px); justify-content: center; text-align: center; }
+.hero .lede { margin-inline: auto; }
+.hero .stats { justify-content: center; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.hero h1 { font-size: clamp(36px, 7vw, 76px); }
 .hero .wrap > div { min-width: 0; }
 .kicker { display: inline-block; font-family: var(--f-display); font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
   background: var(--ink); color: var(--accent); padding: 6px 12px; transform: rotate(-2deg); }
@@ -179,7 +183,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lib-copy .cta { margin-top: 14px; background: var(--accent); }
 .final-cta { background: var(--accent); border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); text-align: center; margin-top: 56px;
   background-image: radial-gradient(rgba(22,20,26,.14) 1.4px, transparent 1.6px); background-size: 10px 10px; color: var(--ink); }
-.final-cta .wrap { padding-block: 56px; max-width: 760px; }
+.final-cta .wrap { padding-block: 56px; }
+.final-grid { display: grid; grid-template-columns: 1fr minmax(0, 440px); gap: 40px; align-items: center; text-align: left; max-width: 1000px; }
+@media (max-width: 760px) { .final-grid { grid-template-columns: 1fr; } }
 .final-cta p { font-size: 18px; margin: 0 0 10px; }
 .final-cta .sec-title { margin-bottom: 18px; }
 .final-cta .final-btn { background: var(--pop); color: #fff; margin-top: 10px; }
@@ -317,55 +323,15 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <p>Meet Focus. A young man with big ambitions and one powerful enemy: distraction.</p>
         <p>Discover what it takes to turn knowledge into action in this free 30&#8209;page comic.</p>
       </div>
-      <button class="cta hero-cta" type="button" data-focus>Read Volume 1 for Free →</button>
+      <div class="hero-ctas">
+        <button class="cta hero-cta" type="button" data-focus>Read Volume 1 for Free →</button>
+        <a class="cta ghost" href="#books">Browse the 8 book comics ↓</a>
+      </div>
       <p class="micro">No signup required. Start reading instantly.</p>
       <div class="stats">
         <div><b>30</b>Free comic pages</div>
         <div><b>8</b>Business books</div>
         <div><b>$0</b>Forever</div>
-      </div>
-    </div>
-    <div class="signup-card" id="signup">
-      <span class="card-label">🎁 Free weekly newsletter</span>
-      <h2 class="card-title">One business book.<br>Four comic panels.<br>60 seconds.</h2>
-      <p class="card-sub">Every Monday, get one powerful lesson from a bestselling business book, turned into a comic you can read before your coffee gets cold.</p>
-      <ul class="benefits">
-        <li>Instant access to <b>Built on Focus, Volume 2</b>.</li>
-        <li>A new business-book comic every Monday.</li>
-        <li>One practical takeaway you can apply that same day.</li>
-      </ul>
-      <div id="mlb2-48889442" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-48889442">
-        <div class="ml-form-embedBody row-form">
-          <form id="form" class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2815924/forms/204844333629703950/subscribe" data-code="" method="post" target="_blank">
-            <div class="ml-form-formContent">
-              <div class="ml-form-fieldRow ml-field-group ml-field-name ml-validate-required">
-                <label for="name">First name</label>
-                <input id="name" type="text" name="fields[name]" autocomplete="given-name" placeholder="Alex" aria-required="true">
-              </div>
-              <div class="ml-form-fieldRow ml-field-group ml-field-email ml-validate-email ml-validate-required">
-                <label for="email">Email address</label>
-                <input id="email" type="email" class="form-control" name="fields[email]" autocomplete="email" placeholder="alex@example.com" aria-required="true">
-              </div>
-            </div>
-            <div class="ml-form-recaptcha ml-validate-required">
-              <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
-            </div>
-            <input type="hidden" name="ml-submit" value="1">
-            <div class="ml-form-embedSubmit">
-              <button type="submit" class="cta primary">Send Me My Free Comics →</button>
-              <button disabled="disabled" style="display: none;" type="button" class="cta loading">Sending…</button>
-            </div>
-            <input type="hidden" name="anticsrf" value="true">
-            <p class="micro form-micro">Free forever. No spam. Unsubscribe anytime.</p>
-          </form>
-        </div>
-        <div class="ml-form-successBody row-success" style="display: none">
-          <div class="success">
-            <h3>Volume 2 is unlocked!</h3>
-            <p>Check your inbox too. Your first business-book comic arrives on Monday.</p>
-            <a class="cta" href="volume-2/">Read Volume 2 →</a>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -511,12 +477,56 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   </dialog>
 
   <section class="final-cta">
-    <div class="wrap">
-      <h2 class="sec-title">How many more books will you save for later?</h2>
-      <p>Don't let another week slip by. Get one new 1-minute comic lesson delivered every Monday morning, before your inbox explodes.</p>
-      <p class="offer">Subscribe free and get Volume 2 of <b>Built on Focus</b> (not available in the public library) sent straight to your inbox right now.</p>
-      <a class="cta final-btn" href="#signup" data-signup>Send Me Volume 2 Free →</a>
-      <p class="micro">100% free. Unsubscribe in one click.</p>
+    <div class="wrap final-grid">
+      <div class="final-copy">
+        <h2 class="sec-title left">How many more books will you save for later?</h2>
+        <p>Liked the comics? Don't let another week slip by.</p>
+        <p>Get one new 1-minute comic lesson every Monday morning, before your inbox explodes.</p>
+        <p class="micro">100% free. Unsubscribe in one click.</p>
+      </div>
+    <div class="signup-card" id="signup">
+      <span class="card-label">🎁 Free weekly newsletter</span>
+      <h2 class="card-title">One business book.<br>Four comic panels.<br>60 seconds.</h2>
+      <p class="card-sub">Every Monday, get one powerful lesson from a bestselling business book, turned into a comic you can read before your coffee gets cold.</p>
+      <ul class="benefits">
+        <li>A new business-book comic every Monday.</li>
+        <li>One practical takeaway you can apply that same day.</li>
+        <li>Bonus: members-only <b>Focus</b> volumes 2 &amp; 3.</li>
+      </ul>
+      <div id="mlb2-48889442" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-48889442">
+        <div class="ml-form-embedBody row-form">
+          <form id="form" class="ml-block-form" action="https://assets.mailerlite.com/jsonp/2815924/forms/204844333629703950/subscribe" data-code="" method="post" target="_blank">
+            <div class="ml-form-formContent">
+              <div class="ml-form-fieldRow ml-field-group ml-field-name ml-validate-required">
+                <label for="name">First name</label>
+                <input id="name" type="text" name="fields[name]" autocomplete="given-name" placeholder="Alex" aria-required="true">
+              </div>
+              <div class="ml-form-fieldRow ml-field-group ml-field-email ml-validate-email ml-validate-required">
+                <label for="email">Email address</label>
+                <input id="email" type="email" class="form-control" name="fields[email]" autocomplete="email" placeholder="alex@example.com" aria-required="true">
+              </div>
+            </div>
+            <div class="ml-form-recaptcha ml-validate-required">
+              <div class="g-recaptcha" data-sitekey="6Lf1KHQUAAAAAFNKEX1hdSWCS3mRMv4FlFaNslaD"></div>
+            </div>
+            <input type="hidden" name="ml-submit" value="1">
+            <div class="ml-form-embedSubmit">
+              <button type="submit" class="cta primary">Send Me My Free Comics →</button>
+              <button disabled="disabled" style="display: none;" type="button" class="cta loading">Sending…</button>
+            </div>
+            <input type="hidden" name="anticsrf" value="true">
+            <p class="micro form-micro">Free forever. No spam. Unsubscribe anytime.</p>
+          </form>
+        </div>
+        <div class="ml-form-successBody row-success" style="display: none">
+          <div class="success">
+            <h3>You're in!</h3>
+            <p>Check your inbox. Your first business-book comic arrives on Monday, and Focus volumes 2 &amp; 3 are now unlocked.</p>
+            <a class="cta" href="volume-2/">Read Volume 2 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
   </section>
 </main>
