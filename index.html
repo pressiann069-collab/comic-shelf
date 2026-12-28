@@ -226,7 +226,10 @@ html { scroll-behavior: smooth; }
 .vol-tab { flex: none; font: 500 14px var(--f-body); border: 2px solid var(--line); background: var(--bg); color: var(--fg); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
 .vol-tab[aria-selected="true"] { background: var(--accent); color: var(--ink); border-color: var(--ink); }
 .vol-tab:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
-.next-vol { justify-self: center; margin: 8px 0 4px; }
+.vol-end { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin: 8px 0 4px; }
+.tick { font-weight: 700; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.done:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .art-page { width: 100%; height: auto; display: block; border: 2px solid var(--ink); }
 .r-foot { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 18px 24px; }
 .r-lesson { margin: 0; max-width: 46em; }
@@ -256,6 +259,7 @@ html { scroll-behavior: smooth; }
 .vol-info p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
 .vol-badge { position: absolute; top: 12px; right: 12px; font: 700 13px var(--f-body); padding: 5px 11px; border-radius: 999px; border: 2px solid var(--ink); }
 .vol-badge.free { background: #3ddc84; color: var(--ink); }
+.vol-badge.is-read { background: var(--pop); color: #fff; }
 .vol-badge.lock { background: var(--paper); color: var(--ink); }
 .tips.red { background: var(--pop); color: #fff; }
 .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -349,31 +353,34 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="vol">
           <button class="cover" type="button" data-focus aria-label="Read Focus, Volume 1, free">
             <img src="covers/focus.jpg" width="800" height="1200" alt="Focus, Volume 1 comic cover">
-            <span class="vol-badge free">Free</span>
+            <span class="vol-badge free" data-badge="focus-v1">Free</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 1 · Built on Focus</h3>
             <p>30 pages · free, no signup</p>
+            <button class="done" type="button" data-mark="focus-v1" aria-pressed="false">Mark Vol. 1 as read</button>
           </div>
         </div>
         <div class="vol">
           <button class="cover" type="button" data-vol2 aria-label="Read Focus, Volume 2, free">
             <img src="covers/focus-2.jpg" width="800" height="1200" alt="Focus, Volume 2: The Agency comic cover">
-            <span class="vol-badge free" id="vol2Badge">Free</span>
+            <span class="vol-badge free" id="vol2Badge" data-badge="focus-v2">Free</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 2 · The Agency</h3>
             <p>He beat burnout. Then Overload appeared.</p>
+            <button class="done" type="button" data-mark="focus-v2" aria-pressed="false">Mark Vol. 2 as read</button>
           </div>
         </div>
         <div class="vol">
           <button class="cover" type="button" data-vol3 aria-label="Read Focus, Volume 3, free">
             <img src="covers/focus-3.jpg" width="800" height="1200" alt="Focus, Volume 3: Discipline comic cover">
-            <span class="vol-badge free" id="vol3Badge">Free</span>
+            <span class="vol-badge free" id="vol3Badge" data-badge="focus-v3">Free</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 3 · Discipline</h3>
             <p>He missed the tram. He had twelve minutes.</p>
+            <button class="done" type="button" data-mark="focus-v3" aria-pressed="false">Mark Vol. 3 as read</button>
           </div>
         </div>
       </div>
@@ -423,6 +430,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="gate-card">
           <p class="gate-kicker">End of Volume 1</p>
           <h3>He beat burnout. Then Overload appeared. Volume 2 is ready.</h3>
+          <button class="done" type="button" data-mark="focus-v1" aria-pressed="false">Mark Vol. 1 as read</button>
           <button class="cta" type="button" data-vol2>Read Volume 2 →</button>
         </div>
       </div>
@@ -450,7 +458,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   </div>
   <div class="wrap toolbar" id="books">
     <div class="chips" role="group" aria-label="Filter by topic" id="chips"></div>
-    <div class="progress"><span id="progText">0 of 8 read</span><span class="bar"><i id="progBar"></i></span></div>
+    <div class="progress"><span id="progText">0 volumes read</span><span class="bar"><i id="progBar"></i></span></div>
   </div>
   <div class="wrap shelf" id="list"></div>
 
@@ -468,7 +476,6 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     <div class="r-foot">
       <p class="r-lesson"><b>Key lesson:</b> <span id="rLesson"></span></p>
       <div class="r-actions">
-        <button class="done" type="button" id="rDone" data-id="">Mark as read</button>
         <button class="r-nav" type="button" id="rPrev">← Previous</button>
         <button class="r-nav" type="button" id="rNext">Next book →</button>
       </div>
@@ -667,8 +674,24 @@ function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
 /* ---------- state ---------- */
 let read = {};
-try { read = JSON.parse(localStorage.getItem("comic-read") || "{}") || {}; } catch (e) { read = {}; }
+function loadRead() { try { read = JSON.parse(localStorage.getItem("comic-read") || "{}") || {}; } catch (e) {} }
+loadRead();
+// Marks are kept per volume: "mom-v4", "focus-v1". The /volume-N/ pages use the same storage (see mark.js).
+const FOCUS_VOLS = ["focus-v1", "focus-v2", "focus-v3"];
+const bookVols = b => b.vols.map((v, i) => `${b.id}-v${i + 1}`);
+// Older marks were for a whole book: turn each into marks for the volumes that existed at the time.
+const OLD_VOLS = {lean: 7, zero: 7, mom: 8, offers: 1, emyth: 1, atomic: 1, rework: 1, startup100: 1};
+function migrateRead() {
+  let changed = false;
+  for (const id in OLD_VOLS) {
+    if (!(id in read)) continue;
+    if (read[id]) for (let i = 1; i <= OLD_VOLS[id]; i++) read[`${id}-v${i}`] = true;
+    delete read[id]; changed = true;
+  }
+  if (changed) saveRead();
+}
 function saveRead() { try { localStorage.setItem("comic-read", JSON.stringify(read)); } catch (e) {} }
+migrateRead();
 
 const list = document.getElementById("list");
 list.innerHTML = BOOKS.map(b => {
@@ -698,19 +721,19 @@ function fillReader(id, vi) {
   const tabs = document.getElementById("rVols");
   tabs.hidden = !(b.vols && b.vols.length > 1);
   tabs.innerHTML = b.vols && b.vols.length > 1 ? b.vols.map((v, i) =>
-    `<button class="vol-tab" type="button" role="tab" data-vol="${i}" aria-selected="${i === currentVol}"><b>${esc(v.name)}</b> ${esc(v.sub)}</button>`).join("") : "";
+    `<button class="vol-tab" type="button" role="tab" data-vol="${i}" aria-selected="${i === currentVol}"><span class="tick" data-tick="${b.id}-v${i + 1}" hidden>✓<span class="sr"> Read</span></span> <b>${esc(v.name)}</b> ${esc(v.sub)}</button>`).join("") : "";
   const selTab = tabs.querySelector('[aria-selected="true"]');
   if (selTab) tabs.scrollLeft += selTab.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - selTab.offsetWidth) / 2;
   document.getElementById("rTitle").textContent = b.title;
   document.getElementById("rAuthor").textContent = "by " + b.author;
   document.getElementById("rLesson").textContent = MAIN_LESSON[b.id];
-  document.getElementById("rDone").dataset.id = b.id;
   const strip = document.getElementById("rStrip");
   strip.classList.toggle("pages-mode", !!b.vols);
   if (b.vols) {
     strip.innerHTML = vol.pages.map((pg, pi) =>
       `<img class="art-page" src="books/${b.id}-v${currentVol + 1}/${pg}.jpg" width="${vol.sizes ? vol.sizes[pi][0] : vol.w}" height="${vol.sizes ? vol.sizes[pi][1] : vol.h}" loading="lazy" alt="${esc(b.title)}, ${vol.name}, ${pg.replace("page-", "page ")}">`).join("") +
-      (b.vols[currentVol + 1] ? `<button class="tips next-vol" type="button" data-vol="${currentVol + 1}">Next: ${esc(b.vols[currentVol + 1].name)} · ${esc(b.vols[currentVol + 1].sub)} →</button>` : "");
+      `<div class="vol-end"><button class="done" type="button" data-mark="${b.id}-v${currentVol + 1}">Mark as read</button>` +
+      (b.vols[currentVol + 1] ? `<button class="tips next-vol" type="button" data-vol="${currentVol + 1}">Next: ${esc(b.vols[currentVol + 1].name)} · ${esc(b.vols[currentVol + 1].sub)} →</button>` : "") + "</div>";
     renderProgress(); reader.scrollTop = 0; return;
   }
   strip.innerHTML = b.panels.map((p, i) =>
@@ -739,21 +762,35 @@ function step(d) {
 document.getElementById("rPrev").addEventListener("click", () => step(-1));
 document.getElementById("rNext").addEventListener("click", () => step(1));
 list.addEventListener("click", e => { const t = e.target.closest("[data-open]"); if (t) openBook(t.dataset.open); });
-reader.addEventListener("click", e => {
-  const btn = e.target.closest(".done"); if (!btn) return;
-  read[btn.dataset.id] = !read[btn.dataset.id]; saveRead(); renderProgress();
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-mark]"); if (!btn) return;
+  loadRead();
+  read[btn.dataset.mark] = !read[btn.dataset.mark]; saveRead(); renderProgress();
 });
+// A volume may have been marked on its own page or in another tab.
+function syncRead() { loadRead(); renderProgress(); }
+window.addEventListener("pageshow", e => { if (e.persisted) syncRead(); });
+window.addEventListener("storage", e => { if (e.key === "comic-read") syncRead(); });
 
 function renderProgress() {
-  const n = BOOKS.filter(b => read[b.id]).length;
-  document.getElementById("progText").textContent = `${n} of ${BOOKS.length} read`;
-  document.getElementById("progBar").style.width = (n / BOOKS.length * 100) + "%";
-  document.querySelectorAll(".done").forEach(btn => {
-    const on = !!read[btn.dataset.id];
+  const all = [...FOCUS_VOLS, ...BOOKS.flatMap(bookVols)];
+  const n = all.filter(k => read[k]).length;
+  document.getElementById("progText").textContent = `${n} of ${all.length} volumes read`;
+  document.getElementById("progBar").style.width = (n / all.length * 100) + "%";
+  document.querySelectorAll("[data-mark]").forEach(btn => {
+    const on = !!read[btn.dataset.mark], name = "Vol. " + btn.dataset.mark.split("-v")[1];
     btn.setAttribute("aria-pressed", on);
-    btn.textContent = on ? "✓ Read" : "Mark as read";
+    btn.textContent = on ? `✓ ${name} read` : `Mark ${name} as read`;
   });
-  document.querySelectorAll(".cover-read").forEach(el => { el.hidden = !read[el.dataset.read]; });
+  document.querySelectorAll("[data-tick]").forEach(el => { el.hidden = !read[el.dataset.tick]; });
+  document.querySelectorAll("[data-badge]").forEach(el => {
+    const on = !!read[el.dataset.badge];
+    el.textContent = on ? "✓ Read" : "Free"; el.classList.toggle("is-read", on);
+  });
+  document.querySelectorAll(".cover-read").forEach(el => {
+    const vols = bookVols(BOOKS.find(b => b.id === el.dataset.read)), k = vols.filter(v => read[v]).length;
+    el.hidden = !k; el.textContent = k === vols.length ? "✓ Read" : `${k} of ${vols.length} read`;
+  });
 }
 renderProgress();
 
