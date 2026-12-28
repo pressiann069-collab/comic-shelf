@@ -333,7 +333,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       </div>
       <p class="micro">No signup required. Start reading instantly.</p>
       <div class="stats">
-        <div><b>30</b>Free comic pages</div>
+        <div><b id="pageTotal">267+</b>Free comic pages</div>
         <div><b>8</b>Business books</div>
         <div><b>$0</b>Forever</div>
       </div>
@@ -540,6 +540,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 
 <footer><div class="wrap">Lessons are retold in our own words. Read the books too: this is only the start.</div></footer>
 
+<script src="/focus-pages.js"></script>
 <script>
 const BOOKS = [
   { id:"lean", art:true, vols:[{ name:"Vol. 1", sub:"Test Assumptions", pages:["intro","page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 2", sub:"Start with an MVP", pages:["page-1","page-2","page-3","page-4","page-5"], w:1122, h:1402 }, { name:"Vol. 3", sub:"Build-Measure-Learn", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 4", sub:"Measure What Matters", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 5", sub:"Validated Learning", pages:["page-1","page-2","page-3","page-4","page-5"], sizes:[[723,386],[801,386],[763,328],[762,328],[1536,287]] }, { name:"Vol. 6", sub:"Pivot or Persevere", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }, { name:"Vol. 7", sub:"Learn Faster", pages:["page-1","page-2","page-3","page-4","page-5"], w:1254, h:1254 }], title:"The Lean Startup", author:"Eric Ries", tag:"Ideas", panels:[
@@ -601,6 +602,12 @@ const MAIN_LESSON = {
   rework:"Launch less, sooner, with fewer people.",
   startup100:"Start with what you already know and sell right away."
 };
+
+/* ---------- hero page count ---------- */
+// Every free page: all Focus volumes (focus-pages.js) plus all volumes in BOOKS. New volumes are counted automatically.
+const focusPages = Object.values(FOCUS_VOLUMES).flat().filter(p => /^\d/.test(p[0])).length;
+const bookPages = BOOKS.flatMap(b => b.vols).reduce((n, v) => n + v.pages.length, 0);
+document.getElementById("pageTotal").textContent = focusPages + bookPages + "+";
 
 /* ---------- drawing ---------- */
 const INK = "#16141a";
