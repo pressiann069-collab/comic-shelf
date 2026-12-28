@@ -1,20 +1,19 @@
 Hey {$name|default('there')},
 
-You're in. Your first business-book comic lands in your inbox on Monday morning, and there's a comic you can read right now.
+You're in. Every Monday morning, I'll send you one email with three things in it:
 
-It's Volume 2 of Focus, my free comic series. The hero has just beaten burnout. Then the emails start, the clients pile up, and Overload appears.
+1. The biggest news in the world. What happened over the past week, so you start Monday caught up.
 
-He doesn't sound like an enemy. He sounds like a compliment: "You can handle more. Just one more task. You're irreplaceable."
+2. One business lesson, told as a comic. It comes from a business book. You can read it in a minute and try it the same day.
 
-Read Volume 2 for free:
-https://comic-shelf-nbxd.netlify.app/volume-2/
+3. More free stuff. Other things I find or make that are worth your time.
 
-New to Focus? Start with Volume 1. It's free too:
-https://comic-shelf-nbxd.netlify.app/volume-1/
+All of it is free. Your first one lands on Monday.
 
-Every Monday morning, I'll send you one lesson from a business book, told as a comic. You can read it in a minute and try it the same day.
+Want something to read before then? The comics on the site are free too:
+https://comic-shelf-nbxd.netlify.app/
 
-One question: which business book should I turn into a comic next? Hit reply and tell me. I read every reply.
+One question: what news do you want to see on Mondays? Hit reply and tell me. I read every reply.
 
 Presiyan
 The Founder's Comic Shelf
