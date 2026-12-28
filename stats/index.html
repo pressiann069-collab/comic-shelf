@@ -49,6 +49,11 @@ td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; padding-left: 12px; }
 td .lab { overflow-wrap: anywhere; }
 td .sub { color: var(--muted); font-size: 12px; }
+.vols-scroll { overflow-x: auto; }
+.vols th { font-weight: 500; font-size: 12px; color: var(--muted); text-align: right; padding: 0 0 6px 12px; white-space: nowrap; }
+.vols th:first-child { text-align: left; padding-left: 4px; }
+.vols td:first-child { min-width: 90px; }
+@media (max-width: 600px) { .vols th, .vols td.n { padding-left: 7px; } .vols td .sub { white-space: nowrap; } }
 .meter { height: 6px; background: var(--soft); border-radius: 3px; margin-top: 4px; }
 .meter i { display: block; height: 100%; background: var(--bar2); border-radius: 3px; }
 .funnel { display: grid; gap: 8px; }
@@ -148,6 +153,12 @@ svg text { fill: var(--muted); font: 11px var(--f-body); }
       <table id="dlgClicks"></table>
     </section>
 
+    <section class="card c12">
+      <h2>Четене по томове</h2>
+      <div class="vols-scroll"><table class="vols" id="vols"></table></div>
+      <p class="note" style="margin:12px 0 0">Брои хора, не кликове. „Зачели“ са стигнали поне до страница 2, „Дочели“ са стигнали до последната. Процентът е спрямо зачелите. „Ср. стр.“ е докъде стигат средно. Книгите винаги се отварят на Vol. 1, затова там „Отворили“ е по-високо.</p>
+    </section>
+
     <section class="card c6">
       <h2>Отворени комикси</h2>
       <table id="books"></table>
@@ -213,7 +224,7 @@ svg text { fill: var(--muted); font: 11px var(--f-body); }
 
 <script>
 var BOOKS = { lean: "The Lean Startup", zero: "Zero to One", mom: "The Mom Test", offers: "$100M Offers", emyth: "The E-Myth Revisited", atomic: "Atomic Habits", rework: "Rework", startup100: "The $100 Startup" };
-var PAGE_NAMES = { "/": "Начална", "/volume-1/": "Focus Vol. 1", "/volume-2/": "Focus Vol. 2", "/stats/": "Статистики" };
+var PAGE_NAMES = { "/": "Начална", "/volume-1/": "Focus Vol. 1", "/volume-2/": "Focus Vol. 2", "/volume-3/": "Focus Vol. 3", "/stats/": "Статистики" };
 var DLG_NAMES = { reader: "Четец на книги", focusReader: "Четец Focus Vol. 1", gatePop: "Popup за записване" };
 var DEV_W = { mobile: 390, tablet: 820, desktop: 1280 };
 
@@ -317,6 +328,8 @@ function render() {
   var bookRows = sorted(t.books, 20);
   table("books", bookRows, uv, function (k) { return esc(BOOKS[k] || k); });
 
+  drawVols(t.vols || {});
+
   depthChart("focusDepth", t.focusDepth, 30, "Отворили Focus Vol. 1 в четеца на началната страница: колко души са стигнали поне до дадена страница.");
   var vd = t.volDepth || {}, vh = "";
   Object.keys(vd).sort().forEach(function (p) { vh += '<p class="muted" style="margin:10px 0 4px">' + esc(PAGE_NAMES[p] || p) + '</p><div id="vd-' + p.replace(/\W/g, "") + '"></div>'; });
@@ -346,6 +359,21 @@ function render() {
   table("outbound", sorted(t.outbound, 12), 0);
 
   setupHeat();
+}
+function drawVols(vols) {
+  var order = ["focus"].concat(Object.keys(BOOKS));
+  var rows = Object.keys(vols).map(function (k) {
+    var m = /^(.+)-v(\d+)$/.exec(k), i = order.indexOf(m[1]);
+    return { name: m[1] === "focus" ? "Focus" : BOOKS[m[1]] || m[1], book: i < 0 ? 99 : i, vol: +m[2], d: vols[k] };
+  }).sort(function (a, b) { return a.book - b.book || a.name.localeCompare(b.name) || a.vol - b.vol; });
+  if (!rows.length) { $("vols").innerHTML = '<tr><td class="empty">Още няма данни</td></tr>'; return; }
+  $("vols").innerHTML = '<tr><th>Том</th><th>Отворили</th><th>Зачели</th><th>Дочели</th><th>Ср. стр.</th></tr>' + rows.map(function (r) {
+    var d = r.d;
+    return '<tr><td><div class="lab">' + esc(r.name) + ' <b>Vol. ' + r.vol + '</b></div><div class="meter"><i style="width:' + (d.started ? d.finished / d.started * 100 : 0) + '%"></i></div></td>' +
+      '<td class="n">' + fmt(d.opened) + '</td><td class="n">' + fmt(d.started) + '</td>' +
+      '<td class="n">' + fmt(d.finished) + '<div class="sub">' + (d.finished ? pct(d.finished, d.started) : "0%") + '</div></td>' +
+      '<td class="n">' + fmt(Math.round(d.pageSum / d.opened * 10) / 10) + ' <span class="sub">от ' + fmt(d.of) + '</span></td></tr>';
+  }).join("");
 }
 function filterObj(o, f) { var r = {}; for (var k in o) if (f(k)) r[k] = o[k]; return r; }
 function unionMax(evUV, names) { return Math.max.apply(null, names.map(function (n) { return evUV[n] || 0; })); }
