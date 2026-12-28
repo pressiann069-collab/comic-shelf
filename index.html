@@ -329,7 +329,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       </div>
       <p class="micro">No signup required. Start reading instantly.</p>
       <div class="stats">
-        <div><b>30</b>Free comic pages</div>
+        <div><b id="pageTotal">267</b>Free comic pages</div>
         <div><b>8</b>Business books</div>
         <div><b>$0</b>Forever</div>
       </div>
@@ -594,6 +594,12 @@ const MAIN_LESSON = {
   rework:"Launch less, sooner, with fewer people.",
   startup100:"Start with what you already know and sell right away."
 };
+
+/* ---------- hero page count ---------- */
+// Every free page: Focus volumes 1-3 (update when a /volume-N/ page gets new pages) plus all book volumes above.
+const FOCUS_PAGES = [31, 31, 30];
+document.getElementById("pageTotal").textContent =
+  FOCUS_PAGES.reduce((n, p) => n + p, 0) + BOOKS.reduce((n, b) => n + b.vols.reduce((m, v) => m + v.pages.length, 0), 0);
 
 /* ---------- drawing ---------- */
 const INK = "#16141a";
