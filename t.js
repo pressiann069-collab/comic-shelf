@@ -109,6 +109,38 @@
     }).observe(d, { attributes: true, attributeFilter: ["open"] });
   }
 
+  /* Every volume, same event: vol_read {vol: "mom-v4", page: deepest page so far, of: pages}.
+     Page 1 means "opened"; page === of means "finished". */
+  var volBest = {};
+  function volRead(vol, page, of) {
+    if (page <= (volBest[vol] || 0)) return;
+    volBest[vol] = page;
+    ev("vol_read", { vol: vol, page: page, of: of });
+  }
+  function deepest(imgs) {
+    for (var i = imgs.length; i > 0; i--) if (imgs[i - 1].getBoundingClientRect().top < window.innerHeight * 0.5) return i;
+    return 1;
+  }
+  function watchVolumes() {
+    function watch(id, find) {
+      var d = document.getElementById(id);
+      if (!d) return;
+      var check = function () {
+        var f = d.open && find(d);
+        if (f && f.imgs.length) volRead(f.vol, deepest(f.imgs), f.imgs.length);
+      };
+      d.addEventListener("scroll", check, { passive: true });
+      new MutationObserver(check).observe(d, { attributes: true, attributeFilter: ["open"], childList: true, subtree: true });
+      check();
+    }
+    watch("reader", function (d) {
+      var imgs = d.querySelectorAll(".art-page");
+      var m = imgs.length && /books\/([a-z0-9]+-v\d+)\//.exec(imgs[0].getAttribute("src"));
+      return m && { vol: m[1], imgs: imgs };
+    });
+    watch("focusReader", function (d) { return { vol: "focus-v1", imgs: d.querySelectorAll(".fr-pages > img") }; });
+  }
+
   /* Focus Vol. 1 in-page reader: deepest page reached */
   function watchFocusPages() {
     var fr = document.getElementById("focusReader");
@@ -147,11 +179,13 @@
   function watchFigures() {
     var figs = document.querySelectorAll(".pages figure");
     if (!figs.length || !("IntersectionObserver" in window)) return;
-    var best = 0;
+    var best = 0, m = /^\/volume-(\d+)\//.exec(path), vol = m && "focus-v" + m[1];
+    if (vol) volRead(vol, 1, figs.length);
     var io = new IntersectionObserver(function (list) {
       list.forEach(function (en) {
         if (!en.isIntersecting) return;
         var i = [].indexOf.call(figs, en.target) + 1;
+        if (vol) volRead(vol, i, figs.length);
         if (i > best) { best = i; if (best % 5 === 0 || best === figs.length) ev("vol_page", { page: best, of: figs.length }); }
       });
     }, { threshold: 0.4 });
@@ -175,6 +209,7 @@
     watchDialog("reader", "reader");
     watchDialog("focusReader", "focus");
     watchDialog("gatePop", "gate");
+    watchVolumes();
     watchFocusPages();
     watchBookPages();
     watchFigures();

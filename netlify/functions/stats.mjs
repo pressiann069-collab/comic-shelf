@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 import { timingSafeEqual } from "node:crypto";
 
 const POINT_CAP = 4000;
+const VOL_ID = /^[a-z0-9]{1,20}-v\d{1,3}$/;
 const inc = (o, k, n = 1) => { if (k === undefined || k === null || k === "") return; o[k] = (o[k] || 0) + n; };
 
 function emptyDay(day) {
@@ -11,7 +12,7 @@ function emptyDay(day) {
     day, pv: 0, visitors: [], pages: {}, refs: {}, utm: {}, countries: {}, cities: {}, devices: {}, browsers: {}, os: {}, langs: {},
     hours: Array(24).fill(0), timeSum: 0, timeN: 0, scroll: { "25": 0, "50": 0, "75": 0, "100": 0 },
     clicks: {}, points: [], dlgPoints: [], events: {}, evVisitors: {}, books: {}, bookFinish: {},
-    focusDepth: {}, volDepth: {}, outbound: {}, gateSecs: 0, gateN: 0, focusSecs: 0, focusN: 0
+    focusDepth: {}, volDepth: {}, vols: {}, outbound: {}, gateSecs: 0, gateN: 0, focusSecs: 0, focusN: 0
   };
 }
 
@@ -28,6 +29,7 @@ async function summariseDay(store, day) {
   const recs = (await mapLimit(blobs, 25, b => store.get(b.key, { type: "json" }).catch(() => null))).filter(Boolean);
   const s = emptyDay(day);
   const visitors = new Set(), evV = {};
+  const volBest = new Map(); // visitor|volume -> deepest page, so each person counts once per volume per day
   const views = new Map(); // pid -> merged page view
 
   for (const r of recs) {
@@ -53,7 +55,7 @@ async function summariseDay(store, day) {
     if (pv.time > 0) { s.timeSum += pv.time; s.timeN++; }
     for (const b of [25, 50, 75, 100]) if (pv.scroll >= b) s.scroll[b]++;
 
-    let focusBest = 0, volBest = 0;
+    let focusBest = 0, volPageBest = 0;
     for (const e of pv.events) {
       inc(s.events, e.t);
       (evV[e.t] ||= new Set()).add(pv.v);
@@ -66,13 +68,23 @@ async function summariseDay(store, day) {
       if (e.t === "book_open") inc(s.books, e.book);
       if (e.t === "book_finish") inc(s.bookFinish, e.src ? e.src.split("/")[1] : e.book);
       if (e.t === "focus_page") focusBest = Math.max(focusBest, e.page || 0);
-      if (e.t === "vol_page") volBest = Math.max(volBest, e.page || 0);
+      if (e.t === "vol_page") volPageBest = Math.max(volPageBest, e.page || 0);
+      if (e.t === "vol_read" && VOL_ID.test(e.vol) && e.page >= 1 && e.of >= e.page && e.of <= 200) {
+        const k = `${pv.v}|${e.vol}`, prev = volBest.get(k);
+        if (!prev || e.page > prev.page) volBest.set(k, { vol: e.vol, page: e.page, of: e.of });
+      }
       if (e.t === "outbound") inc(s.outbound, e.href);
       if (e.t === "gate_close") { s.gateSecs += e.secs || 0; s.gateN++; }
       if (e.t === "focus_close") { s.focusSecs += e.secs || 0; s.focusN++; }
     }
     if (focusBest) inc(s.focusDepth, focusBest);
-    if (volBest) { s.volDepth[pv.path] ||= {}; inc(s.volDepth[pv.path], volBest); }
+    if (volPageBest) { s.volDepth[pv.path] ||= {}; inc(s.volDepth[pv.path], volPageBest); }
+  }
+  for (const { vol, page, of } of volBest.values()) {
+    const o = (s.vols[vol] ||= { opened: 0, started: 0, finished: 0, pageSum: 0, of: 0 });
+    o.opened++; o.pageSum += page; o.of = Math.max(o.of, of);
+    if (page >= 2) o.started++;
+    if (page === of) o.finished++;
   }
   s.visitors = [...visitors];
   for (const k in evV) s.evVisitors[k] = [...evV[k]];
@@ -112,6 +124,10 @@ export default async (req) => {
     tot.pv += s.pv; s.visitors.forEach(v => visitors.add(v));
     for (const f of ["pages", "refs", "utm", "countries", "cities", "devices", "browsers", "os", "langs", "clicks", "events", "books", "bookFinish", "focusDepth", "outbound", "scroll"]) mergeObj(tot[f], s[f]);
     for (const p in s.volDepth) mergeObj(tot.volDepth[p] ||= {}, s.volDepth[p]);
+    for (const v in s.vols || {}) { // days cached before volume tracking have no vols
+      const { of, ...counts } = s.vols[v], o = (tot.vols[v] ||= { of: 0 });
+      mergeObj(o, counts); o.of = Math.max(o.of, of);
+    }
     s.hours.forEach((n, i) => (tot.hours[i] += n));
     for (const f of ["timeSum", "timeN", "gateSecs", "gateN", "focusSecs", "focusN"]) tot[f] += s[f];
     for (const k in s.evVisitors) { const set = (evV[k] ||= new Set()); s.evVisitors[k].forEach(v => set.add(v)); }
