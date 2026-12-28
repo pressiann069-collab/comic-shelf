@@ -258,7 +258,6 @@ html { scroll-behavior: smooth; }
 .vol-info h3 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 18px; }
 .vol-info p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
 .vol-badge { position: absolute; top: 12px; right: 12px; font: 700 13px var(--f-body); padding: 5px 11px; border-radius: 999px; border: 2px solid var(--ink); }
-.vol-badge.free { background: #3ddc84; color: var(--ink); }
 .vol-badge.is-read { background: var(--pop); color: #fff; }
 .vol-badge.lock { background: var(--paper); color: var(--ink); }
 .tips.red { background: var(--pop); color: #fff; }
@@ -353,7 +352,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="vol">
           <button class="cover" type="button" data-focus aria-label="Read Focus, Volume 1, free">
             <img src="covers/focus.jpg" width="800" height="1200" alt="Focus, Volume 1 comic cover">
-            <span class="vol-badge free" data-badge="focus-v1">Free</span>
+            <span class="vol-badge is-read" data-badge="focus-v1" hidden>✓ Read</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 1 · Built on Focus</h3>
@@ -364,7 +363,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="vol">
           <button class="cover" type="button" data-vol2 aria-label="Read Focus, Volume 2, free">
             <img src="covers/focus-2.jpg" width="800" height="1200" alt="Focus, Volume 2: The Agency comic cover">
-            <span class="vol-badge free" id="vol2Badge" data-badge="focus-v2">Free</span>
+            <span class="vol-badge is-read" id="vol2Badge" data-badge="focus-v2" hidden>✓ Read</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 2 · The Agency</h3>
@@ -375,7 +374,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         <div class="vol">
           <button class="cover" type="button" data-vol3 aria-label="Read Focus, Volume 3, free">
             <img src="covers/focus-3.jpg" width="800" height="1200" alt="Focus, Volume 3: Discipline comic cover">
-            <span class="vol-badge free" id="vol3Badge" data-badge="focus-v3">Free</span>
+            <span class="vol-badge is-read" id="vol3Badge" data-badge="focus-v3" hidden>✓ Read</span>
           </button>
           <div class="vol-info">
             <h3>Vol. 3 · Discipline</h3>
@@ -790,10 +789,7 @@ function renderProgress() {
     btn.textContent = on ? `✓ ${name} read` : `Mark ${name} as read`;
   });
   document.querySelectorAll("[data-tick]").forEach(el => { el.hidden = !read[el.dataset.tick]; });
-  document.querySelectorAll("[data-badge]").forEach(el => {
-    const on = !!read[el.dataset.badge];
-    el.textContent = on ? "✓ Read" : "Free"; el.classList.toggle("is-read", on);
-  });
+  document.querySelectorAll("[data-badge]").forEach(el => { el.hidden = !read[el.dataset.badge]; });
   document.querySelectorAll(".cover-read").forEach(el => {
     const vols = bookVols(BOOKS.find(b => b.id === el.dataset.read)), k = vols.filter(v => read[v]).length;
     el.hidden = !k; el.textContent = k === vols.length ? "✓ Read" : `${k} of ${vols.length} read`;
