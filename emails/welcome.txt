@@ -1,21 +1,24 @@
 Hey {$name|default('there')},
 
-You're in. Thanks for joining The Founder's Comic Shelf.
+You're in. Your first business-book comic lands in your inbox on Monday morning, and there's a comic you can read right now.
 
-Here's the deal: every Monday morning, I'll send you one lesson from a business book, told as a comic. You can read it in a minute and try it the same day.
+It's Volume 2 of Focus, my free comic series. The hero has just beaten burnout. Then the emails start, the clients pile up, and Overload appears.
 
-Your first one lands this Monday.
+He doesn't sound like an enemy. He sounds like a compliment: "You can handle more. Just one more task. You're irreplaceable."
 
-Until then, the story keeps going. In Built on Focus, Volume 2, the hero has just beaten burnout when he meets Overload. His new enemy sounds a lot like someone paying him a compliment: "You can handle more. Just one more task. You're irreplaceable."
-
-Read Built on Focus, Vol. 2:
+Read Volume 2 for free:
 https://comic-shelf-nbxd.netlify.app/volume-2/
 
-One small ask: hit reply and tell me which business book you'd want as a comic next. I read every reply.
+New to Focus? Start with Volume 1. It's free too:
+https://comic-shelf-nbxd.netlify.app/volume-1/
+
+Every Monday morning, I'll send you one lesson from a business book, told as a comic. You can read it in a minute and try it the same day.
+
+One question: which business book should I turn into a comic next? Hit reply and tell me. I read every reply.
 
 Presiyan
 The Founder's Comic Shelf
 
 --
-You're getting this because you signed up at the Founder's Comic Shelf.
+You're getting this because you signed up at The Founder's Comic Shelf.
 Unsubscribe: {$unsubscribe}{link-id:205480813010093292}
