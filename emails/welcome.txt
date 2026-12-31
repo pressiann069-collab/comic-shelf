@@ -1,21 +1,23 @@
 Hey {$name|default('there')},
 
-You're in. Thanks for joining The Founder's Comic Shelf.
+You're in. Every Monday morning, I'll send you one email with three things in it:
 
-Here's the deal: every Monday morning, I'll send you one lesson from a business book, told as a comic. You can read it in a minute and try it the same day.
+1. The biggest news in the world. What happened over the past week, so you start Monday caught up.
 
-Your first one lands this Monday.
+2. One business lesson, told as a comic. It comes from a business book. You can read it in a minute and try it the same day.
 
-Until then, the story keeps going. In Built on Focus, Volume 2, the hero has just beaten burnout when he meets Overload. His new enemy sounds a lot like someone paying him a compliment: "You can handle more. Just one more task. You're irreplaceable."
+3. More free stuff. Other things I find or make that are worth your time.
 
-Read Built on Focus, Vol. 2:
-https://comic-shelf-nbxd.netlify.app/volume-2/
+All of it is free. Your first one lands on Monday.
 
-One small ask: hit reply and tell me which business book you'd want as a comic next. I read every reply.
+Want something to read before then? The comics on the site are free too:
+https://comic-shelf-nbxd.netlify.app/
+
+One question: what news do you want to see on Mondays? Hit reply and tell me. I read every reply.
 
 Presiyan
 The Founder's Comic Shelf
 
 --
-You're getting this because you signed up at the Founder's Comic Shelf.
+You're getting this because you signed up at The Founder's Comic Shelf.
 Unsubscribe: {$unsubscribe}{link-id:205480813010093292}
